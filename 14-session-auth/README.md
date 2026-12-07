@@ -31,6 +31,7 @@
 
 | 步驟 | 你會做到 | 檢查點 |
 |---|---|---|
+| 0 | 移除用不到、也沒有保護的 `/notes` | — |
 | 1–2 | 新增 `users` 表、讓 todo 屬於使用者 | A |
 | 3 | 註冊：用 bcrypt 雜湊密碼 | B |
 | 4–5 | 設定 session、登入、登出 | C |
@@ -62,6 +63,7 @@ npm run dev
 - [ ] `POST /auth/login` 帳密正確回 200，回應標頭有 `Set-Cookie`
 - [ ] email 不存在、密碼錯誤，都回 401 而且訊息一模一樣
 - [ ] 沒帶 cookie 打 `GET /todos` 回 401
+- [ ] `GET /notes` 回 404（已移除）
 - [ ] 兩個帳號各自登入，互相看不到對方的 todo；直接用 id 去查對方的 todo 回 404
 - [ ] `POST /auth/logout` 回 204，之後 `GET /auth/me` 回 401
 - [ ] `psql` 查 `users` 表，`password_hash` 是一串 `$2b$` 開頭的字，不是原本的密碼

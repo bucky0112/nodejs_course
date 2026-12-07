@@ -64,12 +64,15 @@ export async function findOrCreateGoogleUser(profile) {
   })
   if (byGoogleId) return byGoogleId
 
-  // 2. 同一個 email 已經用密碼註冊過：把 Google 編號補上去，兩種方式都能登入
+  // 2. 同一個 email 已經用密碼註冊過：把 Google 編號補上去，並把原本的密碼作廢。
+  // 我們註冊時沒有寄信驗證 email，所以沒辦法確定當初設密碼的人就是信箱的主人：
+  // 有人可以搶先用你的 email 註冊，等你用 Google 登入後，再用他設的密碼進你的帳號。
+  // Google 已經證明「現在這個人」擁有這個信箱，所以以 Google 為準，舊密碼不再能用。
   const byEmail = await prisma.user.findUnique({ where: { email: profile.email } })
   if (byEmail) {
     return prisma.user.update({
       where: { id: byEmail.id },
-      data: { googleId: profile.sub },
+      data: { googleId: profile.sub, passwordHash: null },
       select: publicFields,
     })
   }

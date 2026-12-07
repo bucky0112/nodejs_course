@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>todo app 測試頁</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+      section { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+      h2 { margin-top: 0; font-size: 1.1rem; }
+      input, button { font-size: 1rem; padding: 0.4rem 0.6rem; margin: 0.2rem 0; }
+      #message { min-height: 1.6em; color: #b00020; }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <h1>todo app 測試頁</h1>
+    <p>這一頁只是用來測 API 的，刻意寫得很陽春：純 HTML 加 <code>fetch</code>，沒有用任何框架。</p>
+    <p id="message" role="status"></p>
+
+    <!-- 還沒登入時顯示 -->
+    <section id="guest">
+      <h2>登入</h2>
+      <form id="login-form">
+        <div><label>Email <input id="email" type="email" required autocomplete="username" /></label></div>
+        <div><label>密碼 <input id="password" type="password" required minlength="8" autocomplete="current-password" /></label></div>
+        <button type="submit" id="login-button">登入</button>
+        <button type="button" id="register-button">用這組帳密註冊</button>
+      </form>
+      <p>或是</p>
+      <!-- 這是一個普通的連結：整個瀏覽器分頁會被帶去 Google，不是用 fetch -->
+      <a id="google-login" href="/auth/google">用 Google 登入</a>
+    </section>
+
+    <!-- 登入後顯示 -->
+    <section id="member" class="hidden">
+      <h2>目前登入的人</h2>
+      <p>Email：<strong id="me-email"></strong>（id：<span id="me-id"></span>）</p>
+      <button type="button" id="logout-button">登出</button>
+    </section>
+
+    <section id="todos" class="hidden">
+      <h2>我的 todo</h2>
+      <form id="todo-form">
+        <input id="todo-title" required placeholder="要做什麼？" />
+        <button type="submit">新增</button>
+      </form>
+      <ul id="todo-list"></ul>
+    </section>
+
+    <script>
+      // token 只放在記憶體變數裡：重新整理頁面就要重新登入，但不會留在瀏覽器的儲存空間
+      let token = null
+
+      const $ = (id) => document.getElementById(id)
+      const showMessage = (text) => { $('message').textContent = text }
+
+      // 所有 API 請求都走這裡：有 token 就帶上 Authorization 標頭
+      async function api(path, options = {}) {
+        const headers = { ...options.headers }
+        if (token) headers.Authorization = `Bearer ${token}`
+        if (options.body) headers['Content-Type'] = 'application/json'
+        const res = await fetch(path, { ...options, headers })
+        const data = res.status === 204 ? null : await res.json()
+        if (!res.ok) throw new Error(data.error)
+        return data
+      }
+
+      // 依登入狀態切換畫面
+      async function render() {
+        if (!token) {
+          $('guest').classList.remove('hidden')
+          $('member').classList.add('hidden')
+          $('todos').classList.add('hidden')
+          return
+        }
+        const me = await api('/auth/me')
+        $('me-email').textContent = me.email
+        $('me-id').textContent = me.id
+        $('guest').classList.add('hidden')
+        $('member').classList.remove('hidden')
+        $('todos').classList.remove('hidden')
+        await renderTodos()
+      }
+
+      async function renderTodos() {
+        const todos = await api('/todos')
+        const list = $('todo-list')
+        list.replaceChildren()
+        for (const todo of todos) {
+          const item = document.createElement('li')
+          item.dataset.todoId = todo.id
+          item.textContent = todo.title // 用 textContent，使用者輸入的內容不會被當成 HTML 執行
+          list.append(item)
+        }
+      }
+
+      // 包一層：出錯時把訊息顯示在畫面上
+      const run = (fn) => async (event) => {
+        event?.preventDefault()
+        showMessage('')
+        try {
+          await fn()
+        } catch (err) {
+          showMessage(err.message)
+        }
+      }
+
+      const credentials = () => ({ email: $('email').value, password: $('password').value })
+
+      $('login-form').addEventListener('submit', run(async () => {
+        const data = await api('/auth/login', { method: 'POST', body: JSON.stringify(credentials()) })
+        token = data.token
+        await render()
+      }))
+
+      $('register-button').addEventListener('click', run(async () => {
+        await api('/auth/register', { method: 'POST', body: JSON.stringify(credentials()) })
+        showMessage('註冊成功，請按「登入」')
+      }))
+
+      $('logout-button').addEventListener('click', run(async () => {
+        token = null // JWT 的登出：把 token 丟掉就好，不用通知伺服器
+        await render()
+      }))
+
+      $('todo-form').addEventListener('submit', run(async () => {
+        await api('/todos', { method: 'POST', body: JSON.stringify({ title: $('todo-title').value }) })
+        $('todo-title').value = ''
+        await renderTodos()
+      }))
+
+      // Google 登入完成後，伺服器會把我們導回 /#token=xxx
+      const hash = new URLSearchParams(location.hash.slice(1))
+      if (hash.has('token')) {
+        token = hash.get('token')
+        // 把網址上的 token 清掉，才不會留在網址列和瀏覽紀錄裡
+        history.replaceState(null, '', location.pathname)
+      }
+
+      run(render)()
+    </script>
+  </body>
+</html>

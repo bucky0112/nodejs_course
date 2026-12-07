@@ -69,7 +69,7 @@ npm run dev
 
 - [ ] 打開 `http://localhost:3000/`，點「用 Google 登入」，在 Google 同意後回到測試頁，畫面顯示你的 Google email
 - [ ] 回來之後網址列沒有留下 `#token=...`
-- [ ] 先用密碼註冊一個和 Google 帳號相同的 email，再用 Google 登入，`users` 表只有一筆資料，而且 `google_id` 被補上了
+- [ ] 先用密碼註冊一個和 Google 帳號相同的 email，再用 Google 登入，`users` 表只有一筆資料，而且 `google_id` 被補上了、`password_hash` 變成空的；之後用原本的密碼登入回 401
 
 ### 挑戰（可選，加深理解）
 

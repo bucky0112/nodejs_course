@@ -1,0 +1,104 @@
+# 第 19 單元 · 前後端串接與部署：讓別人也用得到
+
+> 實戰日第 6 個單元（1.5 小時）。延續[第 17 單元](../17-upload-to-s3/)的程式（第 18 單元沒有改程式）。
+
+> ⚠️ 這個單元是新主題，**先不用 AI 工具**。
+
+---
+
+## ① 這個單元你會做出什麼、搞懂什麼
+
+**做出**：把測試頁搬出去變成獨立的前端，解決瀏覽器擋下跨來源請求的問題，最後把 API 部署到 Render，拿到一個別人打得開的網址。
+
+**搞懂**：
+- 「來源」（origin）是什麼，CORS 錯誤到底是誰擋的
+- 前端帶 token 和帶 cookie，CORS 的設定差在哪
+- 哪些設定要抽成環境變數，本機和線上各設成什麼
+- 部署時「建置」和「啟動」各做什麼事，migration 什麼時候跑
+
+---
+
+## ② 前置檢查
+
+- [ ] 完成[第 17 單元](../17-upload-to-s3/)（或直接複製[第 17 單元完成版](../17-upload-to-s3/完成版/)）。
+- [ ] 程式碼已經放上 GitHub（部署平台會從 GitHub 拉程式碼）。
+- [ ] 已註冊 [Render](https://render.com/) 帳號。
+
+---
+
+## ③ 工作坊
+
+**→ [開始工作坊](./工作坊.md)**
+
+| 步驟 | 你會做到 | 檢查點 |
+|---|---|---|
+| 1 | 把測試頁搬到 `client/`，用另一個 port 開起來，看到 CORS 錯誤 | A |
+| 2 | 加上 `cors`，只允許自己的前端 | B |
+| 3 | Google 登入導回前端 | C |
+| 4 | 盤點環境變數、準備部署用的指令 | D |
+| 5–6 | 在 Render 建立資料庫與 API 服務 | E |
+| 7 | 把線上的設定補齊，實際打一次 | F（完成版） |
+
+完成版放在 [`完成版/`](./完成版/)。
+
+---
+
+## ④ 分組專案最常卡的地方
+
+| 現象 | 原因 | 怎麼處理 |
+|---|---|---|
+| 瀏覽器 Console 出現 `blocked by CORS policy` | 前端的來源不在後端允許的名單 | 確認後端 `CLIENT_URL` 和前端網址**完全一樣**（`http`/`https`、port、結尾不能有斜線） |
+| 用 Postman 或 curl 都正常，只有瀏覽器不行 | CORS 是瀏覽器的規則，其他工具不檢查 | 這不代表後端沒問題，照上一列處理 |
+| 預檢請求（`OPTIONS`）回 401 或 404 | `cors()` 放在驗證或路由的後面 | 把 `app.use(cors(...))` 移到最前面 |
+| 本機正常，上線後登入壞掉 | 線上的環境變數沒設，或還是本機的值 | 逐一核對[工作坊步驟 4](./工作坊.md) 的表格 |
+| 上線後 Google 登入出現 `redirect_uri_mismatch` | Google Cloud Console 沒有加上線上的 callback 網址 | 新增一筆線上的重新導向 URI，並更新 `GOOGLE_REDIRECT_URI` |
+| 上線後上傳的圖片過一陣子不見 | 用了 `STORAGE_DRIVER=local`，重新部署時磁碟被清空 | 線上一律用 `s3` |
+| 部署後第一個請求要等很久 | 免費方案的服務閒置一段時間會休眠，第一個請求要等它醒來 | 展示前先打一次把它叫醒 |
+
+---
+
+## ⑤ 驗收 + 挑戰
+
+> ✏️ **課堂練習**：做完工作坊後，試[課堂練習](./課堂練習.md)：允許多個前端來源，並加一個健康檢查端點。
+
+### 驗收：確認你的成果能跑
+
+```bash
+cd 完成版
+npm install
+cp .env.example .env               # 填入各項設定
+createdb todo_deploy
+npm run db:deploy                  # 套用 migration（不會詢問、不會產生新的 migration）
+npm start
+```
+
+另開一個終端機提供前端：
+
+```bash
+npx serve client -l 5173
+```
+
+本機確認：
+
+- [ ] 瀏覽器開 `http://localhost:5173/` 可以註冊、登入、新增 todo、上傳圖片
+- [ ] `curl -i -X OPTIONS http://localhost:3000/todos -H "Origin: http://localhost:5173" -H "Access-Control-Request-Method: POST"` 回 204，並有 `Access-Control-Allow-Origin: http://localhost:5173`
+- [ ] `curl -i http://localhost:3000/todos -H "Origin: http://evil.example"` 的回應**沒有** `Access-Control-Allow-Origin`
+- [ ] `http://localhost:3000/` 回 404（API 不再提供測試頁）
+- [ ] `PORT=4000 npm start` 會監聽 4000
+- [ ] 少了 `CLIENT_URL`，啟動馬上結束並說出少了哪個變數
+
+線上確認：
+
+- [ ] `curl -i https://你的服務.onrender.com/todos` 回 401 與 `{"error":"請先登入"}`
+- [ ] 用 curl 對線上的網址註冊、登入、新增 todo 都成功
+- [ ] 重新部署一次，剛剛新增的 todo 還在
+
+### 挑戰（可選，加深理解）
+
+1. **把前端也部署上去**：在 Render 建立一個 Static Site，Publish directory 填 `client`。要改哪三個地方，線上的前端才能呼叫線上的 API？
+2. **改用 cookie 帶登入狀態**：如果登入狀態放在 cookie（像第 14 單元），跨來源時前端的 `fetch` 和後端的 `cors`、cookie 設定各要加什麼？為什麼這時 `origin` 不能設成 `*`？
+3. **`origin: '*'` 可以嗎**：公開資料的 API（例如天氣）常這樣設。我們的 API 這樣設會有什麼問題？
+
+---
+
+**實戰日到這裡結束。** 回到[課程地圖](../README.md)。

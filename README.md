@@ -1,6 +1,6 @@
 # Node.js + Express 後端開發實戰：範例程式碼
 
-這是《Node.js + Express 後端開發實戰（含 PostgreSQL + Prisma）》課程的範例 repo，13 個資料夾對應課程的 13 堂。你會**一路把同一個 todo app 養大**：從原生 http 伺服器開始，換成 Express、加上 middleware 與錯誤處理、整理成三層架構、寫測試，再接上 PostgreSQL 與 Prisma。
+這是《Node.js + Express 後端開發實戰（含 PostgreSQL + Prisma）》課程的範例 repo，19 個資料夾對應課程的 13 堂正課與實戰日的 6 個單元。你會**一路把同一個 todo app 養大**：從原生 http 伺服器開始，換成 Express、加上 middleware 與錯誤處理、整理成三層架構，再接上 PostgreSQL 與 Prisma；實戰日再加上登入、上傳圖片，最後部署上線。
 
 > 🗂️ 舊版內容（Drizzle 版，含 Session、JWT、OAuth、S3 上傳、Supabase、Railway 部署、Docker 章節）保存在 [`v1-drizzle` tag](https://github.com/bucky0112/nodejs_course/tree/v1-drizzle)。
 
@@ -8,7 +8,7 @@
 
 ## 每一堂長什麼樣
 
-每一堂的資料夾都有：
+每一堂（與每個單元）的資料夾都有：
 
 | 檔案 | 內容 |
 |---|---|
@@ -31,13 +31,28 @@
 | 4 | [Middleware 應用](./04-middleware/) | 內建、第三方（morgan）、自訂與路由層級 middleware |
 | 5 | [RESTful API 設計](./05-restful-api-design/) | 完整 CRUD、狀態碼、PUT vs PATCH、API 對照表 |
 | 6 | [錯誤處理機制](./06-error-handling/) | 錯誤處理 middleware、`HttpError`、拆成 routes / controllers / services |
-| 7 | [AI 輔助生成 API 架構](./07-ai-assisted-api-scaffolding/) | 把規則寫成 `AGENTS.md`，請 AI 產生 `/notes`，自己審查 |
-| 8 | [測試與驗證 API](./08-testing-and-validation/) | vitest + supertest，審查 AI 寫的測試 |
+| 7（選讀） | [AI 輔助生成 API 架構](./07-ai-assisted-api-scaffolding/) | 把規則寫成 `AGENTS.md`，請 AI 產生 `/notes`，自己審查 |
+| 8（選讀） | [測試與驗證 API](./08-testing-and-validation/) | vitest + supertest，審查 AI 寫的測試 |
 | 9 | [PostgreSQL 基礎](./09-postgresql-basics/) | 關聯模型、SQL CRUD、JOIN |
 | 10 | [PostgreSQL 進階](./10-postgresql-advanced/) | 交易、index 與 EXPLAIN、正規化、psql |
 | 11 | [Prisma 入門](./11-prisma-basics/) | schema.prisma、migration，把 todo 存進資料庫 |
-| 12 | [Prisma 關聯與整合](./12-prisma-relations-integration/) | 清單（1:N）、標籤（M:N）、`include` |
+| 12（選讀） | [Prisma 關聯與整合](./12-prisma-relations-integration/) | 清單（1:N）、標籤（M:N）、`include` |
 | 13 | [綜合實作專案](./13-final-project/) | 測試資料庫、資料層規則，和 AI 一起完成新功能 |
+
+標示**選讀**的堂次課堂上不講，教材完整保留給想自學的人：第 7 堂與第 13 堂的 AI 內容改由實戰日第 18 單元取代，第 8 堂的自動化測試由另一門 TDD 課程負責，第 12 堂給分組專案有用到 Prisma 關聯的組別。
+
+### 實戰日（第 14–19 單元，共 7 小時）
+
+接續第 11 堂的 todo app，一天內加上分組專案用得到的功能。長度不一，所以叫「單元」不叫「堂」。
+
+| 單元 | 資料夾 | 時數 | 你會做到 |
+|---|---|---|---|
+| 14 | [帳密登入（session 版）](./14-session-auth/) | 1h | bcrypt 雜湊密碼、session、保護路由，todo 只看得到自己的 |
+| 15 | [JWT](./15-jwt/) | 1h | 把登入改成 JWT，對照 session 與 JWT 的差異 |
+| 16 | [Google OAuth 登入](./16-google-oauth/) | 1.5h | 不用登入套件，手刻 authorization code flow |
+| 17 | [上傳圖片到 S3](./17-upload-to-s3/) | 1.5h | multer 收檔、先存本機再改傳 AWS S3 |
+| 18 | [AI 實測](./18-ai-browser-testing/) | 0.5h | 寫 skill 讓 AI 操作瀏覽器，實際走一遍登入與上傳 |
+| 19 | [前後端串接與部署](./19-integration-and-deploy/) | 1.5h | CORS、環境變數、部署到 Render |
 
 ### todo app 的成長弧
 
@@ -52,9 +67,17 @@
 第 11 堂  Prisma          → todo 存進 PostgreSQL（只改 service）
 第 12 堂  關聯            → 清單與標籤
 第 13 堂  全整合          → 測試資料庫、資料層規則、和 AI 加功能
+
+實戰日（從第 11 堂的 todo app 接續）
+第 14 單元  session 登入  → todo 有主人
+第 15 單元  JWT           → 登入狀態交給前端帶著
+第 16 單元  Google OAuth  → 用 Google 帳號登入
+第 17 單元  上傳圖片      → todo 可以附圖，存到 S3
+第 18 單元  AI 實測       → AI 操作瀏覽器走一遍流程
+第 19 單元  串接與部署    → 前後端分開、放上線
 ```
 
-第 2、9、10 堂不改 todo app，分別打好非同步和 SQL 的基礎。
+第 2、9、10 堂不改 todo app，分別打好非同步和 SQL 的基礎。第 18 單元也不改程式，只做測試。
 
 ---
 
@@ -65,9 +88,11 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 | 堂次 | AI 的角色 |
 |---|---|
 | 1–6 | 不用 AI，先建立判斷程式碼對不對的能力 |
-| 7–8 | 把前 6 堂的規則寫成規則檔，請 AI 產生程式碼與測試，自己審查 |
+| 7–8（選讀） | 把前 6 堂的規則寫成規則檔，請 AI 產生程式碼與測試，自己審查 |
 | 9–12 | 新主題（SQL、Prisma），先不用 AI，親手學會 |
-| 13 | 把資料層規則加進規則檔，再和 AI 協作 |
+| 13 | AI 協作的步驟是選讀：把資料層規則加進規則檔，再和 AI 協作 |
+| 14–17、19 | 新主題（登入、上傳、部署），先不用 AI，親手學會 |
+| **18** | **課堂上的 AI 內容**：登入與上傳都親手寫過之後，寫 skill 讓 AI 操作瀏覽器實測 |
 
 **AI 產生的程式碼，你能解釋才採納。**
 
@@ -93,7 +118,9 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 
 - **Runtime**：Node.js 22.18 以上（全程 ESM）
 - **框架**：Express 5
-- **測試**：vitest + supertest
+- **測試**：vitest + supertest（第 8、13 堂）
+- **登入**：bcrypt、express-session（第 14 單元）、jsonwebtoken（第 15 單元起）
+- **上傳**：multer、AWS S3
 - **資料庫**：PostgreSQL
 - **ORM**：Prisma 7
 
@@ -104,7 +131,8 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 - **Node.js 22.18 以上**（`node -v` 確認；建議用 [nvm](https://github.com/nvm-sh/nvm) 管理版本）
 - **PostgreSQL 16 以上**（第 9 堂起需要；本機安裝或用 Docker 都可以）
 - 一個能打 API 的工具：VS Code REST Client、Postman，或終端機的 `curl`
-- 第 7 堂起：一個能讀寫專案檔案的 AI 開發工具（例如 Claude Code、Codex、GitHub Copilot 的 agent 模式）
+- 第 7、8、13 堂（選讀）：一個能讀寫專案檔案的 AI 開發工具（例如 Claude Code、Codex、GitHub Copilot 的 agent 模式）
+- 實戰日：Google 帳號（第 16 單元）、AWS 帳號（第 17 單元，註冊需綁信用卡）、Render 帳號（第 19 單元）；第 18 單元需要能操作瀏覽器的 AI 工具，沒有的話看講師示範
 
 > 🪟 **Windows 使用者**：課程指令以 macOS / Linux（bash）為基準，有幾個地方（`curl`、`cp`、`psql`）在 Windows 寫法不同。開課前先看 [Windows 指令對照](./concepts/windows-指令對照.md)。
 

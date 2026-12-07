@@ -132,7 +132,7 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 - **PostgreSQL 16 以上**（第 9 堂起需要；本機安裝或用 Docker 都可以）
 - 一個能打 API 的工具：VS Code REST Client、Postman，或終端機的 `curl`
 - 第 7、8、13 堂（選讀）：一個能讀寫專案檔案的 AI 開發工具（例如 Claude Code、Codex、GitHub Copilot 的 agent 模式）
-- 實戰日：Google 帳號（第 16 單元）、AWS 帳號（第 17 單元，註冊需綁信用卡）、Render 帳號（第 19 單元）；第 18 單元需要能操作瀏覽器的 AI 工具，沒有的話看講師示範
+- 實戰日：Google 帳號（第 16 單元）、AWS 帳號（第 17 單元，要手機驗證，可能會要求綁信用卡）、Render 帳號（第 19 單元）；第 18 單元需要能操作瀏覽器的 AI 工具，沒有的話看講師示範
 
 > 🪟 **Windows 使用者**：課程指令以 macOS / Linux（bash）為基準，有幾個地方（`curl`、`cp`、`psql`）在 Windows 寫法不同。開課前先看 [Windows 指令對照](./concepts/windows-指令對照.md)。
 

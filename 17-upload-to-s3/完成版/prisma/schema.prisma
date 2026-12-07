@@ -1,0 +1,39 @@
+// 產生 Prisma Client 的設定：產出的程式碼放在 src/generated/prisma
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// 資料庫種類；連線字串寫在 prisma.config.js
+datasource db {
+  provider = "postgresql"
+}
+
+// 使用者。密碼只存雜湊，不存原文
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  // 用 Google 登入的人沒有密碼，所以可以是空的
+  passwordHash String?  @map("password_hash")
+  // Google 給每個帳號的固定編號。email 可能會改，這個編號不會
+  googleId     String?  @unique @map("google_id")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  todos        Todo[]
+
+  @@map("users")
+}
+
+// 對應第 9 堂手寫的 todos 表
+model Todo {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(200)
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  // 每筆 todo 屬於一個使用者；使用者被刪除時，他的 todo 一起刪
+  // 圖片的網址。資料庫只存網址，圖片本身放在檔案儲存空間
+  imageUrl  String?  @map("image_url")
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("todos") // 資料表名稱用 todos（複數、小寫），跟第 9 堂一樣
+}

@@ -53,8 +53,8 @@
 ```bash
 cd 完成版
 npm install
-cp .env.example .env               # 填入 DATABASE_URL、SESSION_SECRET 與三個 GOOGLE_ 開頭的變數
-createdb auth_google
+cp .env.example .env               # 填入 SESSION_SECRET 與三個 GOOGLE_ 開頭的變數；DATABASE_URL 的資料庫名稱改成 auth_google_check
+createdb auth_google_check         # 用和工作坊不同的資料庫，不會和你自己的專案混在一起
 npx prisma migrate dev
 npm run dev
 ```
@@ -65,7 +65,7 @@ npm run dev
 - [ ] 同一個回應有 `Set-Cookie: connect.sid=...; HttpOnly`（`state` 存在 session 裡）
 - [ ] 先 `curl -c cookie.txt http://localhost:3000/auth/google`，再 `curl -i -b cookie.txt "http://localhost:3000/auth/google/callback?code=abc&state=wrong"` 回 400
 - [ ] 沒帶 cookie 直接打 callback 也回 400
-- [ ] 少了任何一個 `GOOGLE_` 開頭的變數，`npm run dev` 馬上結束並說出少了哪個
+- [ ] 少了任何一個 `GOOGLE_` 開頭的變數，重新 `npm run dev` 會印出少了哪個，伺服器不會啟動
 
 需要在瀏覽器操作的：
 

@@ -65,8 +65,8 @@
 ```bash
 cd 完成版
 npm install
-cp .env.example .env               # 再把 DATABASE_URL、JWT_SECRET 改成你自己的
-createdb auth_jwt
+cp .env.example .env               # 再把 JWT_SECRET 改成你自己的；DATABASE_URL 的資料庫名稱改成 auth_jwt_check
+createdb auth_jwt_check            # 用和工作坊不同的資料庫，不會和你自己的專案混在一起
 npx prisma migrate dev
 npm run dev
 ```
@@ -75,7 +75,7 @@ npm run dev
 - [ ] 帶 `Authorization: Bearer <token>` 打 `GET /auth/me` 回 200
 - [ ] 不帶標頭、只寫 `Bearer`、寫成 `Token abc`、亂改 token 一個字，都回 401
 - [ ] 把 `JWT_EXPIRES_IN` 設成 `5s`，登入後等 6 秒再打，回 401
-- [ ] 把 `.env` 的 `JWT_SECRET` 拿掉，`npm run dev` 馬上結束並說出少了哪個變數
+- [ ] 把 `.env` 的 `JWT_SECRET` 拿掉再重新 `npm run dev`，印出少了 `JWT_SECRET`，伺服器不會啟動（`--watch` 會停在 `Waiting for file changes`，按 Ctrl+C 結束）
 - [ ] `package.json` 裡沒有 `express-session`
 
 ### 挑戰（可選，加深理解）

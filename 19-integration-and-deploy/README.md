@@ -60,7 +60,8 @@
 | 線上前端呼叫 API 都被 CORS 擋 | API 的 `CLIENT_URL` 填成了 API **自己**的網址 | `CLIENT_URL` 是「允許哪個前端」，填前端的網址（`VITE_API_URL` 才是填 API 的網址） |
 | 線上的前端去呼叫 `localhost:3000` | 前端服務沒設 `VITE_API_URL`，或設了之後沒有重新 build | 在前端服務設好後按 Manual Deploy |
 | 部署前端之後，本機的前端連不上線上的 API | `CLIENT_URL` 只放了線上前端一個來源 | 本機開發時 `VITE_API_URL` 指回 `http://localhost:3000`；要同時允許多個來源見課堂練習 |
-| `npm run dev` 只有 `[api]` 或只有 `[web]` 的輸出 | 另一邊啟動失敗，或 port 被占用 | 往上捲找那一邊的錯誤訊息；`[web]` 出現 `Port 5173 is in use` 就先關掉占用的程式 |
+| `npm run dev` 只有 `[api]` 或只有 `[web]` 的輸出 | 另一邊啟動失敗，或 port 被占用 | 往上捲找那一邊的錯誤訊息；`[web]` 出現 `Found another Vite dev process for this project` 表示同一個專案還有另一個 `npm run dev` 在跑，`Port 5173 is in use` 表示別的程式占了 5173，都是先關掉那個程式 |
+| 改了 `apps/api/.env`（例如 `CLIENT_URL`），API 的行為沒變 | `npm run dev` 的 `--watch` 只看程式檔，不看 `.env` | 按 Ctrl+C 再重新 `npm run dev` |
 | Render 出現 `No workspaces found` 或 `Cannot find module` | Root Directory 填了 `apps/api` | Root Directory 留白，指令用 `-w apps/api` 指定 |
 | 加了 Google 登入（第 16 單元），上線後出現 `redirect_uri_mismatch` | Google Cloud Console 沒有加上線上的 callback 網址 | 新增一筆線上的重新導向 URI，並更新 `GOOGLE_REDIRECT_URI` |
 | 加了上傳（第 17 單元），上線後圖片過一陣子不見 | 用了 `STORAGE_DRIVER=local`，重新部署時磁碟被清空 | 線上一律用 `s3` |
@@ -77,9 +78,9 @@
 ```bash
 cd 完成版
 npm install                                   # 在根目錄裝一次，兩個 app 的套件都會裝好
-cp apps/api/.env.example apps/api/.env        # 填入 DATABASE_URL、JWT_SECRET
+cp apps/api/.env.example apps/api/.env        # 填入 JWT_SECRET；DATABASE_URL 的資料庫名稱改成 todo_deploy_check
 cp apps/web/.env.example apps/web/.env
-createdb todo_deploy
+createdb todo_deploy_check                    # 用和工作坊不同的資料庫，不會和你自己的專案混在一起
 npm run db:deploy -w apps/api                 # 套用 migration（不會詢問、不會產生新的 migration）
 npm run dev                                   # 同時啟動 API（3000）與前端（5173）
 ```
@@ -92,7 +93,7 @@ npm run dev                                   # 同時啟動 API（3000）與前
 - [ ] `http://localhost:3000/` 回 404（API 不提供網頁）
 - [ ] `PORT=4000 npm start -w apps/api` 會監聽 4000
 - [ ] `npm run build -w apps/web` 產生 `apps/web/dist/index.html`
-- [ ] 少了 `CLIENT_URL`，API 啟動馬上結束並說出少了哪個變數
+- [ ] 少了 `CLIENT_URL`，重新 `npm run dev` 時 `[api]` 印出少了哪個變數，API 不會啟動
 
 線上確認：
 
@@ -103,7 +104,7 @@ npm run dev                                   # 同時啟動 API（3000）與前
 ### 挑戰（可選，加深理解）
 
 1. **加上前端路由會怎樣**：如果前端用了 react-router，有 `/todos/1` 這種網址，在 Static Site 上直接打開或重新整理那個網址會出現 404。為什麼本機 `npm run dev` 不會？Render 的 Static Site 要加什麼設定才能解決？
-2. **重新整理後還記得登入**：現在登入後按重新整理，就會回到登入畫面。改成重新整理後還是登入狀態，而且登出、token 失效時都會回到登入畫面。做完想一想：這樣做多了什麼風險？
+2. **重新整理後還記得登入**：現在登入後按重新整理，就會回到登入畫面。改成重新整理後還是登入狀態；按登出，或重新整理時 token 已經失效，都會回到登入畫面。做完想一想：這樣做多了什麼風險？
 
    <details>
    <summary>提示</summary>
@@ -111,7 +112,7 @@ npm run dev                                   # 同時啟動 API（3000）與前
    - 先找 token 放在哪裡：`apps/web/src/api.js` 的 `let token = null`。重新整理會把整支 JavaScript 重新執行一次，這個變數就回到 `null`。
    - 瀏覽器裡有什麼地方，重新整理之後資料還在？查 `localStorage` 的 `setItem`、`getItem`、`removeItem`。
    - 只要改兩個檔案：`api.js` 負責存與讀，`App.jsx` 負責「一打開頁面，有 token 就去查 `/auth/me`」（用 `useEffect`，可以參考 `TodoList.jsx` 一打開就載入清單的寫法）。
-   - 存進去之後，別忘了另外兩個時機：按登出時要刪掉；token 過期（`JWT_EXPIRES_IN`）或被改壞時 `/auth/me` 會回 401，這時也要刪掉並回到登入畫面，不然使用者會卡在錯誤訊息。
+   - 存進去之後，別忘了另外兩個時機：按登出時要刪掉；重新整理時 token 已經過期（`JWT_EXPIRES_IN`）或被改壞，`/auth/me` 會回 401，這時也要刪掉並回到登入畫面，不然使用者會卡在錯誤訊息。
    - 測試方法：登入 → 重新整理（還在）→ 登出 → 重新整理（不在）→ 在 DevTools 的 Application → Local Storage 把 token 改成亂碼 → 重新整理（回到登入畫面）。
    - 風險：頁面上任何一段 JavaScript 都讀得到 `localStorage`。如果網站有 XSS 漏洞，token 就會被偷走。下一題的 cookie 做法就是為了解決這件事。
 

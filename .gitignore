@@ -12,3 +12,7 @@ node_modules/
 # 作業系統
 .DS_Store
 
+
+# 第 18 單元：受測專案與測試檔案（工作坊步驟 0 建立）
+18-ai-browser-testing/my-ai-test/
+18-ai-browser-testing/upload-test-files/

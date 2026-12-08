@@ -53,8 +53,8 @@
 ```bash
 cd 完成版
 npm install
-cp .env.example .env               # STORAGE_DRIVER 先用 local，不需要 AWS 的設定
-createdb upload_images
+cp .env.example .env               # STORAGE_DRIVER 先用 local，不需要 AWS 的設定；DATABASE_URL 的資料庫名稱改成 upload_images_check
+createdb upload_images_check       # 用和工作坊不同的資料庫，不會和你自己的專案混在一起
 npx prisma migrate dev
 npm run dev
 ```
@@ -65,8 +65,8 @@ npm run dev
 - [ ] 用瀏覽器開 `url` 看得到圖；`GET /images` 列得出它
 - [ ] 超過 2 MB 回 413；上傳 `.txt` 回 400；沒附檔案回 400
 - [ ] 欄位名稱不是 `image`（例如 `-F "photo=@cat.png"`）回 400
-- [ ] `STORAGE_DRIVER="ftp"` 時 `npm run dev` 馬上結束並說明只能填什麼
-- [ ] `STORAGE_DRIVER="s3"` 但沒設 `S3_BUCKET` 時，`npm run dev` 馬上結束並說出少了哪個變數
+- [ ] `STORAGE_DRIVER="ftp"` 時重新 `npm run dev`，印出只能填什麼，伺服器不會啟動
+- [ ] `STORAGE_DRIVER="s3"` 但沒設 `S3_BUCKET` 時，重新 `npm run dev` 會印出少了哪個變數，伺服器不會啟動
 
 用 `STORAGE_DRIVER="s3"` 確認：
 

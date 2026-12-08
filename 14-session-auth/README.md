@@ -49,8 +49,8 @@
 ```bash
 cd 完成版
 npm install                        # 會自動執行 prisma generate
-cp .env.example .env               # 再把 DATABASE_URL、SESSION_SECRET 改成你自己的
-createdb auth_session
+cp .env.example .env               # 再把 SESSION_SECRET 改成你自己的；DATABASE_URL 的資料庫名稱改成 auth_session_check
+createdb auth_session_check        # 用和工作坊不同的資料庫，不會和你自己的專案混在一起
 npx prisma migrate dev
 npm run dev
 ```

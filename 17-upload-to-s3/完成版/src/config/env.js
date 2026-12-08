@@ -32,7 +32,8 @@ const s3 =
 export const env = {
   databaseUrl: requireEnv('DATABASE_URL'),
   // 有預設值的設定不用 requireEnv
-  appUrl: process.env.APP_URL || 'http://localhost:3000',
+  // 沒設 APP_URL 時跟著 PORT：本機換了 port，圖片網址也跟著換
+  appUrl: process.env.APP_URL || `http://localhost:${process.env.PORT || 3000}`,
   storageDriver,
   ...s3,
 }

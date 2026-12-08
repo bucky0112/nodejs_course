@@ -5,7 +5,7 @@ import 'dotenv/config'
 function requireEnv(name) {
   const value = process.env[name]
   if (!value) {
-    console.error(`缺少環境變數 ${name}，請檢查 .env（可參考 .env.example）`)
+    console.error(`缺少環境變數 ${name}，請檢查 .env 或部署平台的環境變數設定（可參考 .env.example）`)
     process.exit(1)
   }
   return value

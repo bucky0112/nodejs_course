@@ -24,7 +24,7 @@ export function App() {
   return (
     <>
       <h1>todo app</h1>
-      <p>這是 React 前端，由 Vite 在 5173 提供；API 是另一個服務，跑在 3000。兩者是不同的來源。</p>
+      <p>這是 React 前端；API 是另一個服務，有自己的網址。兩者是不同的來源。</p>
       <p className="message" role="status">{message}</p>
 
       {me ? (

@@ -19,10 +19,18 @@ export async function findOrCreateGoogleUser(profile) {
   }
 
   // 用 Google 的編號（sub）找：找到就更新 email（使用者可能在 Google 改過），找不到就新建
-  return prisma.user.upsert({
-    where: { googleId: profile.sub },
-    update: { email: profile.email },
-    create: { email: profile.email, googleId: profile.sub },
-    select: publicFields,
-  })
+  try {
+    return await prisma.user.upsert({
+      where: { googleId: profile.sub },
+      update: { email: profile.email },
+      create: { email: profile.email, googleId: profile.sub },
+      select: publicFields,
+    })
+  } catch (err) {
+    // P2002：違反 unique。email 已經屬於另一個 Google 帳號，不自動合併，明確拒絕
+    if (err.code === 'P2002') {
+      throw new HttpError(409, '這個 email 已經被另一個 Google 帳號使用')
+    }
+    throw err
+  }
 }

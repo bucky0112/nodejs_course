@@ -63,6 +63,7 @@ npm run dev
 - [ ] email 不存在、密碼錯誤，都回 401 而且訊息一模一樣
 - [ ] 沒帶 cookie 打 `GET /auth/me` 回 401；帶著登入拿到的 cookie 回 200
 - [ ] `POST /auth/logout` 回 204，之後 `GET /auth/me` 回 401
+- [ ] 把 `src/app.js` 的 `maxAge` 暫時改成 `1000 * 10`，重新登入後等 11 秒打 `GET /auth/me` 回 401（做完改回 7 天）
 - [ ] `psql` 查 `users` 表，`password_hash` 是一串 `$2b$` 開頭的字，不是原本的密碼
 
 ### 挑戰（可選，加深理解）

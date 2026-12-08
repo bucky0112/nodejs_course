@@ -8,7 +8,7 @@
 
 ## ① 這個單元你會做出什麼、搞懂什麼
 
-**做出**：把專案整理成一個 repo 裝兩個 app（monorepo）：`apps/api` 是原本的 Express，`apps/web` 是寫好的 React 前端。解決瀏覽器擋下跨來源請求的問題，最後把 API 部署到 Render，拿到一個別人打得開的網址。
+**做出**：把專案整理成一個 repo 裝兩個 app（monorepo）：`apps/api` 是原本的 Express，`apps/web` 是寫好的 React 前端。解決瀏覽器擋下跨來源請求的問題，最後把 API 和前端從同一個 repo 各自部署到 Render，拿到一個別人打得開的網址。
 
 **搞懂**：
 - monorepo 與 npm workspaces：一個 repo 怎麼裝兩個 app、指令怎麼指定給哪個 app
@@ -40,8 +40,9 @@
 | 4 | 加上 `cors`，只允許自己的前端 | D |
 | 5 | Google 登入導回前端 | E |
 | 6 | 盤點兩個 app 的環境變數、準備部署用的指令 | F |
-| 7–8 | 在 Render 建立資料庫與 API 服務 | G |
-| 9 | 把線上的設定補齊，實際打一次 | H（完成版） |
+| 7–8 | 在 Render 建立資料庫與 API 服務（Web Service） | G |
+| 9 | 從同一個 repo 部署前端（Static Site），API 改成允許線上的前端 | H |
+| 10 | 把線上的設定補齊，實際用一次 | I（完成版） |
 
 完成版放在 [`完成版/`](./完成版/)。
 
@@ -55,7 +56,10 @@
 | 用 Postman 或 curl 都正常，只有瀏覽器不行 | CORS 是瀏覽器的規則，其他工具不檢查 | 這不代表後端沒問題，照上一列處理 |
 | 預檢請求（`OPTIONS`）回 401 或 404 | `cors()` 放在驗證或路由的後面 | 把 `app.use(cors(...))` 移到最前面 |
 | 本機正常，上線後登入壞掉 | 線上的環境變數沒設，或還是本機的值 | 逐一核對[工作坊步驟 6](./工作坊.md) 的表格 |
-| 改了 `VITE_API_URL`，前端還是打舊的網址 | `VITE_` 變數在啟動或 build 時就寫進程式了 | 重新執行 `npm run dev`；線上的前端要重新 build |
+| 改了 `VITE_API_URL`，前端還是打舊的網址 | `VITE_` 變數在啟動或 build 時就寫進程式了 | 重新執行 `npm run dev`；線上的前端在 Render 按 Manual Deploy 重新 build |
+| 線上的前端打開了，登入時 Console 出現 CORS 錯誤 | API 的 `CLIENT_URL` 還是 `http://localhost:5173`，或結尾多了斜線 | 改成前端的線上網址，等 API 重新部署完 |
+| 線上的前端去呼叫 `localhost:3000` | 前端服務沒設 `VITE_API_URL`，或設了之後沒有重新 build | 在前端服務設好後按 Manual Deploy |
+| 部署前端之後，本機的前端連不上線上的 API | `CLIENT_URL` 只放了線上前端一個來源 | 本機開發時 `VITE_API_URL` 指回 `http://localhost:3000`；要同時允許多個來源見課堂練習 |
 | `npm run dev` 只有 `[api]` 或只有 `[web]` 的輸出 | 另一邊啟動失敗，或 port 被占用 | 往上捲找那一邊的錯誤訊息；`[web]` 出現 `Port 5173 is in use` 就先關掉占用的程式 |
 | Render 出現 `No workspaces found` 或 `Cannot find module` | Root Directory 填了 `apps/api` | Root Directory 留白，指令用 `-w apps/api` 指定 |
 | 上線後 Google 登入出現 `redirect_uri_mismatch` | Google Cloud Console 沒有加上線上的 callback 網址 | 新增一筆線上的重新導向 URI，並更新 `GOOGLE_REDIRECT_URI` |
@@ -92,13 +96,13 @@ npm run dev                                   # 同時啟動 API（3000）與前
 
 線上確認：
 
-- [ ] `curl -i https://你的服務.onrender.com/todos` 回 401 與 `{"error":"請先登入"}`
-- [ ] 用 curl 對線上的網址註冊、登入、新增 todo 都成功
-- [ ] 重新部署一次，剛剛新增的 todo 還在
+- [ ] `curl -i https://<API>.onrender.com/todos` 回 401 與 `{"error":"請先登入"}`
+- [ ] 打開 `https://<前端>.onrender.com/`，註冊、登入、新增 todo 都成功，Console 沒有 CORS 錯誤
+- [ ] API 重新部署一次，剛剛新增的 todo 還在
 
 ### 挑戰（可選，加深理解）
 
-1. **把前端也部署上去**：在 Render 建立一個 Static Site，Build Command 填 `npm install && npm run build -w apps/web`，Publish directory 填 `apps/web/dist`。還要改哪些設定，線上的前端才能呼叫線上的 API、Google 登入才會導回線上的前端？
+1. **加上前端路由會怎樣**：如果前端用了 react-router，有 `/todos/1` 這種網址，在 Static Site 上直接打開或重新整理那個網址會出現 404。為什麼本機 `npm run dev` 不會？Render 的 Static Site 要加什麼設定才能解決？
 2. **改用 cookie 帶登入狀態**：如果登入狀態放在 cookie（像第 14 單元），跨來源時前端的 `fetch` 和後端的 `cors`、cookie 設定各要加什麼？為什麼這時 `origin` 不能設成 `*`？
 3. **`origin: '*'` 可以嗎**：公開資料的 API（例如天氣）常這樣設。我們的 API 這樣設會有什麼問題？
 

@@ -58,6 +58,7 @@
 | 本機正常，上線後登入壞掉 | 線上的環境變數沒設，或還是本機的值 | 逐一核對[工作坊步驟 6](./工作坊.md) 的表格 |
 | 改了 `VITE_API_URL`，前端還是打舊的網址 | `VITE_` 變數在啟動或 build 時就寫進程式了 | 重新執行 `npm run dev`；線上的前端在 Render 按 Manual Deploy 重新 build |
 | 線上的前端打開了，登入時 Console 出現 CORS 錯誤 | API 的 `CLIENT_URL` 還是 `http://localhost:5173`，或結尾多了斜線 | 改成前端的線上網址，等 API 重新部署完 |
+| 線上前端呼叫 API 都被 CORS 擋，Google 登入後被導回 API 自己（看到 404） | API 的 `CLIENT_URL` 填成了 API **自己**的網址 | `CLIENT_URL` 是「允許哪個前端」，填前端的網址（`VITE_API_URL` 才是填 API 的網址） |
 | 線上的前端去呼叫 `localhost:3000` | 前端服務沒設 `VITE_API_URL`，或設了之後沒有重新 build | 在前端服務設好後按 Manual Deploy |
 | 部署前端之後，本機的前端連不上線上的 API | `CLIENT_URL` 只放了線上前端一個來源 | 本機開發時 `VITE_API_URL` 指回 `http://localhost:3000`；要同時允許多個來源見課堂練習 |
 | `npm run dev` 只有 `[api]` 或只有 `[web]` 的輸出 | 另一邊啟動失敗，或 port 被占用 | 往上捲找那一邊的錯誤訊息；`[web]` 出現 `Port 5173 is in use` 就先關掉占用的程式 |

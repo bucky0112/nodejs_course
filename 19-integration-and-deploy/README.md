@@ -1,6 +1,6 @@
 # 第 19 單元 · 前後端串接與部署：讓別人也用得到
 
-> 實戰日第 6 個單元（1.5 小時）。延續[第 17 單元](../17-upload-to-s3/)的程式（第 18 單元沒有改程式）。
+> 實戰日第 6 個單元（1 小時 45 分鐘）。延續[第 17 單元](../17-upload-to-s3/)的程式（第 18 單元沒有改程式）。
 
 > ⚠️ 這個單元是新主題，**先不用 AI 工具**。
 
@@ -8,9 +8,11 @@
 
 ## ① 這個單元你會做出什麼、搞懂什麼
 
-**做出**：把測試頁搬出去變成獨立的前端，解決瀏覽器擋下跨來源請求的問題，最後把 API 部署到 Render，拿到一個別人打得開的網址。
+**做出**：把專案整理成一個 repo 裝兩個 app（monorepo）：`apps/api` 是原本的 Express，`apps/web` 是寫好的 React 前端。解決瀏覽器擋下跨來源請求的問題，最後把 API 部署到 Render，拿到一個別人打得開的網址。
 
 **搞懂**：
+- monorepo 與 npm workspaces：一個 repo 怎麼裝兩個 app、指令怎麼指定給哪個 app
+- 前端呼叫 API 的四個地方：統一的請求函式、API 網址的環境變數、收下 token、上傳檔案
 - 「來源」（origin）是什麼，CORS 錯誤到底是誰擋的
 - 前端帶 token 和帶 cookie，CORS 的設定差在哪
 - 哪些設定要抽成環境變數，本機和線上各設成什麼
@@ -32,12 +34,14 @@
 
 | 步驟 | 你會做到 | 檢查點 |
 |---|---|---|
-| 1 | 把測試頁搬到 `client/`，用另一個 port 開起來，看到 CORS 錯誤 | A |
-| 2 | 加上 `cors`，只允許自己的前端 | B |
-| 3 | Google 登入導回前端 | C |
-| 4 | 盤點環境變數、準備部署用的指令 | D |
-| 5–6 | 在 Render 建立資料庫與 API 服務 | E |
-| 7 | 把線上的設定補齊，實際打一次 | F（完成版） |
+| 1 | 拆成 monorepo：API 搬到 `apps/api`、React 前端放進 `apps/web`，一個指令同時啟動 | A |
+| 2 | 讀懂前端呼叫 API 的四個地方 | B |
+| 3 | 在 React 前端註冊，看到 CORS 錯誤 | C |
+| 4 | 加上 `cors`，只允許自己的前端 | D |
+| 5 | Google 登入導回前端 | E |
+| 6 | 盤點兩個 app 的環境變數、準備部署用的指令 | F |
+| 7–8 | 在 Render 建立資料庫與 API 服務 | G |
+| 9 | 把線上的設定補齊，實際打一次 | H（完成版） |
 
 完成版放在 [`完成版/`](./完成版/)。
 
@@ -50,7 +54,10 @@
 | 瀏覽器 Console 出現 `blocked by CORS policy` | 前端的來源不在後端允許的名單 | 確認後端 `CLIENT_URL` 和前端網址**完全一樣**（`http`/`https`、port、結尾不能有斜線） |
 | 用 Postman 或 curl 都正常，只有瀏覽器不行 | CORS 是瀏覽器的規則，其他工具不檢查 | 這不代表後端沒問題，照上一列處理 |
 | 預檢請求（`OPTIONS`）回 401 或 404 | `cors()` 放在驗證或路由的後面 | 把 `app.use(cors(...))` 移到最前面 |
-| 本機正常，上線後登入壞掉 | 線上的環境變數沒設，或還是本機的值 | 逐一核對[工作坊步驟 4](./工作坊.md) 的表格 |
+| 本機正常，上線後登入壞掉 | 線上的環境變數沒設，或還是本機的值 | 逐一核對[工作坊步驟 6](./工作坊.md) 的表格 |
+| 改了 `VITE_API_URL`，前端還是打舊的網址 | `VITE_` 變數在啟動或 build 時就寫進程式了 | 重新執行 `npm run dev`；線上的前端要重新 build |
+| `npm run dev` 只有 `[api]` 或只有 `[web]` 的輸出 | 另一邊啟動失敗，或 port 被占用 | 往上捲找那一邊的錯誤訊息；`[web]` 出現 `Port 5173 is in use` 就先關掉占用的程式 |
+| Render 出現 `No workspaces found` 或 `Cannot find module` | Root Directory 填了 `apps/api` | Root Directory 留白，指令用 `-w apps/api` 指定 |
 | 上線後 Google 登入出現 `redirect_uri_mismatch` | Google Cloud Console 沒有加上線上的 callback 網址 | 新增一筆線上的重新導向 URI，並更新 `GOOGLE_REDIRECT_URI` |
 | 上線後上傳的圖片過一陣子不見 | 用了 `STORAGE_DRIVER=local`，重新部署時磁碟被清空 | 線上一律用 `s3` |
 | 部署後第一個請求要等很久 | 免費方案的服務閒置一段時間會休眠，第一個請求要等它醒來 | 展示前先打一次把它叫醒 |
@@ -65,27 +72,23 @@
 
 ```bash
 cd 完成版
-npm install
-cp .env.example .env               # 填入各項設定
+npm install                                   # 在根目錄裝一次，兩個 app 的套件都會裝好
+cp apps/api/.env.example apps/api/.env        # 填入各項設定
+cp apps/web/.env.example apps/web/.env
 createdb todo_deploy
-npm run db:deploy                  # 套用 migration（不會詢問、不會產生新的 migration）
-npm start
-```
-
-另開一個終端機提供前端：
-
-```bash
-npx serve client -l 5173
+npm run db:deploy -w apps/api                 # 套用 migration（不會詢問、不會產生新的 migration）
+npm run dev                                   # 同時啟動 API（3000）與前端（5173）
 ```
 
 本機確認：
 
-- [ ] 瀏覽器開 `http://localhost:5173/` 可以註冊、登入、新增 todo、上傳圖片
+- [ ] 瀏覽器開 `http://localhost:5173/` 可以註冊、登入、新增 todo、上傳圖片，Console 沒有 CORS 錯誤
 - [ ] `curl -i -X OPTIONS http://localhost:3000/todos -H "Origin: http://localhost:5173" -H "Access-Control-Request-Method: POST"` 回 204，並有 `Access-Control-Allow-Origin: http://localhost:5173`
 - [ ] `curl -i http://localhost:3000/todos -H "Origin: http://evil.example"` 的回應**沒有** `Access-Control-Allow-Origin`
-- [ ] `http://localhost:3000/` 回 404（API 不再提供測試頁）
-- [ ] `PORT=4000 npm start` 會監聽 4000
-- [ ] 少了 `CLIENT_URL`，啟動馬上結束並說出少了哪個變數
+- [ ] `http://localhost:3000/` 回 404（API 不提供網頁）
+- [ ] `PORT=4000 npm start -w apps/api` 會監聽 4000
+- [ ] `npm run build -w apps/web` 產生 `apps/web/dist/index.html`
+- [ ] 少了 `CLIENT_URL`，API 啟動馬上結束並說出少了哪個變數
 
 線上確認：
 
@@ -95,7 +98,7 @@ npx serve client -l 5173
 
 ### 挑戰（可選，加深理解）
 
-1. **把前端也部署上去**：在 Render 建立一個 Static Site，Publish directory 填 `client`。要改哪三個地方，線上的前端才能呼叫線上的 API？
+1. **把前端也部署上去**：在 Render 建立一個 Static Site，Build Command 填 `npm install && npm run build -w apps/web`，Publish directory 填 `apps/web/dist`。還要改哪些設定，線上的前端才能呼叫線上的 API、Google 登入才會導回線上的前端？
 2. **改用 cookie 帶登入狀態**：如果登入狀態放在 cookie（像第 14 單元），跨來源時前端的 `fetch` 和後端的 `cors`、cookie 設定各要加什麼？為什麼這時 `origin` 不能設成 `*`？
 3. **`origin: '*'` 可以嗎**：公開資料的 API（例如天氣）常這樣設。我們的 API 這樣設會有什麼問題？
 

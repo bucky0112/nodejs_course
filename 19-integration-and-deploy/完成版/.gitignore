@@ -2,7 +2,10 @@ node_modules/
 .env
 
 # prisma generate 產生的程式碼，每個人自己產生，不進版控
-src/generated/
+apps/api/src/generated/
 
 # 使用者上傳的檔案（STORAGE_DRIVER=local 時存在這裡），不進版控
-uploads/
+apps/api/uploads/
+
+# npm run build 產生的前端靜態檔
+apps/web/dist/

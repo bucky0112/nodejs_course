@@ -104,8 +104,22 @@ npm run dev                                   # 同時啟動 API（3000）與前
 ### 挑戰（可選，加深理解）
 
 1. **加上前端路由會怎樣**：如果前端用了 react-router，有 `/todos/1` 這種網址，在 Static Site 上直接打開或重新整理那個網址會出現 404。為什麼本機 `npm run dev` 不會？Render 的 Static Site 要加什麼設定才能解決？
-2. **改用 cookie 帶登入狀態**：如果登入狀態放在 cookie（像第 14 單元），跨來源時前端的 `fetch` 和後端的 `cors`、cookie 設定各要加什麼？為什麼這時 `origin` 不能設成 `*`？
-3. **`origin: '*'` 可以嗎**：公開資料的 API（例如天氣）常這樣設。我們的 API 這樣設會有什麼問題？
+2. **重新整理後還記得登入**：現在登入後按重新整理，就會回到登入畫面。改成重新整理後還是登入狀態，而且登出、token 失效時都會回到登入畫面。做完想一想：這樣做多了什麼風險？
+
+   <details>
+   <summary>提示</summary>
+
+   - 先找 token 放在哪裡：`apps/web/src/api.js` 的 `let token = null`。重新整理會把整支 JavaScript 重新執行一次，這個變數就回到 `null`。
+   - 瀏覽器裡有什麼地方，重新整理之後資料還在？查 `localStorage` 的 `setItem`、`getItem`、`removeItem`。
+   - 只要改兩個檔案：`api.js` 負責存與讀，`App.jsx` 負責「一打開頁面，有 token 就去查 `/auth/me`」。`App.jsx` 裡從 Google 回來的情況已經這樣做了，可以照著改。
+   - 存進去之後，別忘了另外兩個時機：按登出時要刪掉；token 過期（`JWT_EXPIRES_IN`）或被改壞時 `/auth/me` 會回 401，這時也要刪掉並回到登入畫面，不然使用者會卡在錯誤訊息。
+   - 測試方法：登入 → 重新整理（還在）→ 登出 → 重新整理（不在）→ 在 DevTools 的 Application → Local Storage 把 token 改成亂碼 → 重新整理（回到登入畫面）。
+   - 風險：頁面上任何一段 JavaScript 都讀得到 `localStorage`。如果網站有 XSS 漏洞，token 就會被偷走。下一題的 cookie 做法就是為了解決這件事。
+
+   </details>
+
+3. **改用 cookie 帶登入狀態**：如果登入狀態放在 cookie（像第 14 單元），跨來源時前端的 `fetch` 和後端的 `cors`、cookie 設定各要加什麼？為什麼這時 `origin` 不能設成 `*`？
+4. **`origin: '*'` 可以嗎**：公開資料的 API（例如天氣）常這樣設。我們的 API 這樣設會有什麼問題？
 
 ---
 

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Google 登入測試頁</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+      button { font-size: 1rem; padding: 0.4rem 0.6rem; }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <h1>Google 登入測試頁</h1>
+
+    <!-- 還沒登入時顯示。這是一個普通的連結：整個分頁會被帶去 Google，不是用 fetch -->
+    <p id="guest" class="hidden"><a href="/auth/google">用 Google 登入</a></p>
+
+    <!-- 登入後顯示 -->
+    <div id="member" class="hidden">
+      <p>目前登入：<strong id="me-email"></strong>（id：<span id="me-id"></span>）</p>
+      <button type="button" id="logout-button">登出</button>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+
+      // session 版：瀏覽器會自動帶上 cookie，前端不用管 token
+      async function render() {
+        const res = await fetch('/auth/me')
+        const loggedIn = res.ok
+        $('guest').classList.toggle('hidden', loggedIn)
+        $('member').classList.toggle('hidden', !loggedIn)
+        if (loggedIn) {
+          const me = await res.json()
+          $('me-email').textContent = me.email
+          $('me-id').textContent = me.id
+        }
+      }
+
+      $('logout-button').addEventListener('click', async () => {
+        await fetch('/auth/logout', { method: 'POST' })
+        await render()
+      })
+
+      render()
+    </script>
+  </body>
+</html>

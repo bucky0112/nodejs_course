@@ -1,6 +1,6 @@
 {
-  "name": "todo-app",
-  "version": "0.8.0",
+  "name": "auth-google",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "main": "src/server.js",
@@ -18,11 +18,9 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "bcrypt": "^6.0.0",
-    "cookie-parser": "^1.4.7",
     "dotenv": "^16.6.1",
     "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3",
+    "express-session": "^1.19.0",
     "morgan": "^1.12.1"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api, googleLoginUrl } from '../api.js'
+import { api } from '../api.js'
 
 export function LoginForm({ onLogin, onMessage }) {
   const [email, setEmail] = useState('')
@@ -43,8 +43,6 @@ export function LoginForm({ onLogin, onMessage }) {
         <button type="submit">登入</button>
         <button type="button" onClick={handleRegister}>用這組帳密註冊</button>
       </form>
-      <p>或是</p>
-      <a href={googleLoginUrl}>用 Google 登入</a>
     </section>
   )
 }

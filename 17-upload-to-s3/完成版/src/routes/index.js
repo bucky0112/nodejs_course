@@ -1,9 +1,6 @@
 import { Router } from 'express'
-import { authRouter } from './auth.routes.js'
-import { todosRouter } from './todos.routes.js'
-import { requireAuth } from '../middleware/requireAuth.js'
+import { imagesRouter } from './images.routes.js'
 
 export const routes = Router()
-routes.use('/auth', authRouter)
-// /todos 底下所有路由都要先登入
-routes.use('/todos', requireAuth, todosRouter)
+
+routes.use('/images', imagesRouter)

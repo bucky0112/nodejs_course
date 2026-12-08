@@ -1,6 +1,6 @@
 # 第 15 單元 · JWT：把登入狀態交給前端帶著
 
-> 實戰日第 2 個單元（1 小時）。延續[第 14 單元](../14-session-auth/)的 session 版登入，把它改成 JWT 版。
+> 實戰日第 2 個單元（1 小時）。從這個單元的 [`起始版/`](./起始版/) 開始，跟[第 14 單元](../14-session-auth/)同一個起點，做出 JWT 版的登入。
 
 > ⚠️ 這個單元是新主題，**先不用 AI 工具**。
 
@@ -20,7 +20,8 @@
 
 ## ② 前置檢查
 
-- [ ] 完成[第 14 單元](../14-session-auth/)（或直接複製[第 14 單元完成版](../14-session-auth/完成版/)）。
+- [ ] 會用 Prisma 建表、跑 migration（[第 11 堂](../11-prisma-basics/)）。
+- [ ] 建議先做[第 14 單元](../14-session-auth/)，比較能體會兩種做法的差別；沒做也可以，步驟 1 直接沿用它的 `auth.service.js`。
 
 ---
 
@@ -30,12 +31,13 @@
 
 | 步驟 | 你會做到 | 檢查點 |
 |---|---|---|
-| 1 | 拆掉 session，換上 `JWT_SECRET` | A |
-| 2–3 | 簽發 token、登入回傳 token | B |
-| 4 | `requireAuth` 改成驗證 Bearer token | C |
-| 5 | 看懂 token 的內容與期限 | D（完成版） |
+| 0 | 準備起始版 | A |
+| 1 | 註冊與驗證帳密（沿用第 14 單元的 service） | B |
+| 2–4 | `JWT_SECRET`、簽發 token、登入回傳 token | C |
+| 5 | `requireAuth` 驗證 Bearer token、`GET /auth/me` | D |
+| 6 | 看懂 token 的期限與登出 | E（完成版） |
 
-完成版放在 [`完成版/`](./完成版/)。session 版留在[第 14 單元完成版](../14-session-auth/完成版/)，可以兩邊對照。
+完成版放在 [`完成版/`](./完成版/)。session 版在[第 14 單元完成版](../14-session-auth/完成版/)，兩邊從同一個起始版出發，可以直接對照。
 
 ---
 
@@ -50,7 +52,7 @@
 | 前後端不同網域 | cookie 要另外設定才帶得過去 | 標頭照帶，沒有限制 |
 | 手機 App 當前端 | 處理 cookie 比較麻煩 | 很自然 |
 
-**沒有哪個比較好**。前後端同一個網域、需要能強制登出，session 單純又安全；前後端分開部署、或有手機 App，JWT 比較順手。後面的單元前後端會分開，所以接下來用 JWT。
+**沒有哪個比較好**。前後端同一個網域、需要能強制登出，session 單純又安全；前後端分開部署、或有手機 App，JWT 比較順手。第 19 單元前後端會分開部署，所以那裡用 JWT。
 
 ---
 
@@ -64,13 +66,13 @@
 cd 完成版
 npm install
 cp .env.example .env               # 再把 DATABASE_URL、JWT_SECRET 改成你自己的
-createdb todo_jwt
+createdb auth_jwt
 npx prisma migrate dev
 npm run dev
 ```
 
 - [ ] `POST /auth/login` 回 `{"token":"..."}`，回應標頭**沒有** `Set-Cookie`
-- [ ] 帶 `Authorization: Bearer <token>` 打 `GET /todos` 回 200
+- [ ] 帶 `Authorization: Bearer <token>` 打 `GET /auth/me` 回 200
 - [ ] 不帶標頭、只寫 `Bearer`、寫成 `Token abc`、亂改 token 一個字，都回 401
 - [ ] 把 `JWT_EXPIRES_IN` 設成 `5s`，登入後等 6 秒再打，回 401
 - [ ] 把 `.env` 的 `JWT_SECRET` 拿掉，`npm run dev` 馬上結束並說出少了哪個變數

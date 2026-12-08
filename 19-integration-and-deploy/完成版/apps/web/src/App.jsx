@@ -1,19 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { api, setToken } from './api.js'
 import { LoginForm } from './components/LoginForm.jsx'
 import { TodoList } from './components/TodoList.jsx'
-
-// Google 登入完成後，API 會把我們導回 CLIENT_URL/#token=xxx。
-// 在畫面出現之前讀一次：有 token 就收下，然後把它從網址列清掉，才不會留在瀏覽紀錄裡
-function readTokenFromUrl() {
-  const hash = new URLSearchParams(window.location.hash.slice(1))
-  if (!hash.has('token')) return false
-  setToken(hash.get('token'))
-  window.history.replaceState(null, '', window.location.pathname)
-  return true
-}
-
-const hasTokenOnLoad = readTokenFromUrl()
 
 export function App() {
   const [me, setMe] = useState(null)
@@ -22,11 +10,6 @@ export function App() {
   async function loadMe() {
     setMe(await api('/auth/me'))
   }
-
-  // 從 Google 回來時已經有 token，直接查「我是誰」
-  useEffect(() => {
-    if (hasTokenOnLoad) loadMe().catch((err) => setMessage(err.message))
-  }, [])
 
   async function handleLogin(token) {
     setToken(token)

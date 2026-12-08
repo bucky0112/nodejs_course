@@ -1,6 +1,6 @@
 # Node.js + Express 後端開發實戰：範例程式碼
 
-這是《Node.js + Express 後端開發實戰（含 PostgreSQL + Prisma）》課程的範例 repo，19 個資料夾對應課程的 13 堂正課與實戰日的 6 個單元。你會**一路把同一個 todo app 養大**：從原生 http 伺服器開始，換成 Express、加上 middleware 與錯誤處理、整理成三層架構，再接上 PostgreSQL 與 Prisma；實戰日再加上登入、上傳圖片，最後部署上線。
+這是《Node.js + Express 後端開發實戰（含 PostgreSQL + Prisma）》課程的範例 repo，19 個資料夾對應課程的 13 堂正課與實戰日的 6 個單元。正課你會**一路把同一個 todo app 養大**：從原生 http 伺服器開始，換成 Express、加上 middleware 與錯誤處理、整理成三層架構，再接上 PostgreSQL 與 Prisma。實戰日改成**每個單元一個獨立的小專案**，分別學登入、上傳圖片、部署上線。
 
 > 🗂️ 舊版內容（Drizzle 版，含 Session、JWT、OAuth、S3 上傳、Supabase、Railway 部署、Docker 章節）保存在 [`v1-drizzle` tag](https://github.com/bucky0112/nodejs_course/tree/v1-drizzle)。
 
@@ -15,6 +15,7 @@
 | `README.md` | 這堂會做出什麼、前置檢查、驗收清單與挑戰題 |
 | `工作坊.md` | 跟著做的步驟，每個里程碑有一個檢查點 |
 | `課堂練習.md` | 沒有逐步指引、自己寫的練習 |
+| `起始版/` | 只有實戰日（第 14–19 單元）有：這個單元的起點，從這裡開始做 |
 | `完成版/` | 這堂結束時的程式碼，卡關時可以比對 |
 
 `concepts/` 是概念卡：短、獨立的「為什麼」說明，工作坊會在對應的步驟連過去，課後也能單獨複習。
@@ -43,16 +44,28 @@
 
 ### 實戰日（第 14–19 單元，共 7 小時）
 
-接續第 11 堂的 todo app，一天內加上分組專案用得到的功能。長度不一，所以叫「單元」不叫「堂」。
+一天內學分組專案用得到的功能。長度不一，所以叫「單元」不叫「堂」。
+
+每個單元**各自獨立**：從自己的 `起始版/` 開始，裡面只有這個主題需要的程式碼，不需要先做完前一個單元。哪個單元卡住了，下一個單元照樣能從頭開始。
 
 | 單元 | 資料夾 | 時數 | 你會做到 |
 |---|---|---|---|
-| 14 | [帳密登入（session 版）](./14-session-auth/) | 0.75h | bcrypt 雜湊密碼、session、保護路由，todo 只看得到自己的 |
-| 15 | [JWT](./15-jwt/) | 1h | 把登入改成 JWT，對照 session 與 JWT 的差異 |
+| 14 | [帳密登入（session 版）](./14-session-auth/) | 0.75h | bcrypt 雜湊密碼、session、用 middleware 保護路由 |
+| 15 | [JWT](./15-jwt/) | 1h | 和第 14 單元同一個起點，做出 JWT 版，對照兩者的差異 |
 | 16 | [Google OAuth 登入](./16-google-oauth/) | 1.5h | 不用登入套件，手刻 authorization code flow |
-| 17 | [上傳圖片到 S3](./17-upload-to-s3/) | 1.5h | multer 收檔、先存本機再改傳 AWS S3 |
-| 18 | [AI 實測](./18-ai-browser-testing/) | 0.5h | 寫 skill 讓 AI 操作瀏覽器，實際走一遍登入與上傳 |
+| 17 | [上傳圖片到 S3](./17-upload-to-s3/) | 1.5h | 一個小圖庫：multer 收檔、先存本機再改傳 AWS S3 |
+| 18 | [AI 實測](./18-ai-browser-testing/) | 0.5h | 寫 skill 讓 AI 操作瀏覽器，實測第 17 單元的上傳 |
 | 19 | [前後端串接與部署](./19-integration-and-deploy/) | 1.75h | monorepo 與 React 前端、CORS、環境變數、部署到 Render |
+
+各單元的起點：
+
+| 單元 | `起始版/` 已經有 | 你要做的 |
+|---|---|---|
+| 14、15 | Express + Prisma，`users` 表（兩個單元同一個起點） | 註冊、登入、保護 `GET /auth/me` |
+| 16 | `users` 表、session、測試頁 | Google 登入的三個步驟 |
+| 17 | `images` 表、`GET /images`、測試頁 | `POST /images`：本機儲存與 S3 |
+| 18 | 直接用第 17 單元的完成版 | 寫 skill，不改程式 |
+| 19 | 拆好的 monorepo：JWT 登入 + todo 的 API、React 前端 | CORS、部署設定、上線 |
 
 ### todo app 的成長弧
 
@@ -67,17 +80,9 @@
 第 11 堂  Prisma          → todo 存進 PostgreSQL（只改 service）
 第 12 堂  關聯            → 清單與標籤
 第 13 堂  全整合          → 測試資料庫、資料層規則、和 AI 加功能
-
-實戰日（從第 11 堂的 todo app 接續）
-第 14 單元  session 登入  → todo 有主人
-第 15 單元  JWT           → 登入狀態交給前端帶著
-第 16 單元  Google OAuth  → 用 Google 帳號登入
-第 17 單元  上傳圖片      → todo 可以附圖，存到 S3
-第 18 單元  AI 實測       → AI 操作瀏覽器走一遍流程
-第 19 單元  串接與部署    → 前後端分開、放上線
 ```
 
-第 2、9、10 堂不改 todo app，分別打好非同步和 SQL 的基礎。第 18 單元也不改程式，只做測試。
+第 2、9、10 堂不改 todo app，分別打好非同步和 SQL 的基礎。實戰日的單元各自獨立，不接續這個 todo app。
 
 ---
 
@@ -92,7 +97,7 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 | 9–12 | 新主題（SQL、Prisma），先不用 AI，親手學會 |
 | 13 | AI 協作的步驟是選讀：把資料層規則加進規則檔，再和 AI 協作 |
 | 14–17、19 | 新主題（登入、上傳、部署），先不用 AI，親手學會 |
-| **18** | **課堂上的 AI 內容**：登入與上傳都親手寫過之後，寫 skill 讓 AI 操作瀏覽器實測 |
+| **18** | **課堂上的 AI 內容**：上傳親手寫過之後，寫 skill 讓 AI 操作瀏覽器實測 |
 
 **AI 產生的程式碼，你能解釋才採納。**
 
@@ -119,7 +124,7 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 - **Runtime**：Node.js 22.18 以上（全程 ESM）
 - **框架**：Express 5
 - **測試**：vitest + supertest（第 8、13 堂）
-- **登入**：bcrypt、express-session（第 14 單元）、jsonwebtoken（第 15 單元起）
+- **登入**：bcrypt、express-session（第 14、16 單元）、jsonwebtoken（第 15、19 單元）
 - **上傳**：multer、AWS S3
 - **資料庫**：PostgreSQL
 - **ORM**：Prisma 7

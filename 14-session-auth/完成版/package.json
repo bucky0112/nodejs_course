@@ -1,6 +1,6 @@
 {
-  "name": "todo-app",
-  "version": "0.6.0",
+  "name": "auth-session",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "main": "src/server.js",

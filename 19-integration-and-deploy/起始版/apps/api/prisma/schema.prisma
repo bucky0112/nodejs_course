@@ -1,0 +1,32 @@
+// 產生 Prisma Client 的設定：產出的程式碼放在 src/generated/prisma
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// 資料庫種類；連線字串寫在 prisma.config.js
+datasource db {
+  provider = "postgresql"
+}
+
+// 使用者。密碼只存雜湊，不存原文
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  todos        Todo[]
+
+  @@map("users")
+}
+
+// 每筆 todo 屬於一個使用者；使用者被刪除時，他的 todo 一起刪
+model Todo {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(200)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("todos")
+}

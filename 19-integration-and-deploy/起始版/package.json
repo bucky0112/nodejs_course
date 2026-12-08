@@ -1,0 +1,20 @@
+{
+  "name": "todo-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors blue,green \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "start": "npm start -w apps/api",
+    "build": "npm run build -w apps/web"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

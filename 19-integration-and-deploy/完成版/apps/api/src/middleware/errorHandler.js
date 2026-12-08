@@ -11,14 +11,6 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ error: '請求的 JSON 格式錯誤' })
   }
 
-  // multer 的錯誤：檔案太大回 413，其他（例如欄位名稱不對）回 400
-  if (err.name === 'MulterError') {
-    if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(413).json({ error: '圖片不能超過 2 MB' })
-    }
-    return res.status(400).json({ error: '上傳的表單格式不正確，圖片欄位名稱要是 image' })
-  }
-
   const status = err.status || 500
 
   // 5xx 是伺服器自己的問題：完整錯誤印在 log，回應只給通用訊息，不洩漏內部細節

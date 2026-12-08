@@ -1,5 +1,5 @@
 {
-  "name": "todo-app",
+  "name": "todo-deploy",
   "version": "1.0.0",
   "private": true,
   "workspaces": [

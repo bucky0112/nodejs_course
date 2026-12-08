@@ -10,15 +10,11 @@ export function setToken(value) {
   token = value
 }
 
-// Google 登入的起點在 API 那一邊；這是一個普通的連結，整個分頁會被帶去 Google，不是用 fetch
-export const googleLoginUrl = `${API_URL}/auth/google`
-
 // 所有 API 請求都走這裡：有 token 就帶上 Authorization 標頭
 export async function api(path, options = {}) {
   const headers = { ...options.headers }
   if (token) headers.Authorization = `Bearer ${token}`
-  // 傳 JSON 才設 Content-Type；傳檔案（FormData）時讓瀏覽器自己設，它會加上分隔用的 boundary
-  if (typeof options.body === 'string') headers['Content-Type'] = 'application/json'
+  if (options.body) headers['Content-Type'] = 'application/json'
 
   const res = await fetch(`${API_URL}${path}`, { ...options, headers })
   const data = res.status === 204 ? null : await res.json()

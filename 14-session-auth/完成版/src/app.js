@@ -1,5 +1,4 @@
 // app.js 負責「組裝」：建立 app、掛 middleware 與路由，但不呼叫 listen。
-// 這樣測試（第 8 堂）可以直接 import app，不用真的開 port。
 import express from 'express'
 import morgan from 'morgan'
 import session from 'express-session'
@@ -10,10 +9,7 @@ import { notFound, errorHandler } from './middleware/errorHandler.js'
 export const app = express()
 
 app.use(express.json())
-// 跑測試時（vitest 會把 NODE_ENV 設成 'test'）不印請求記錄，輸出比較乾淨
-if (process.env.NODE_ENV !== 'test') {
-  app.use(morgan('dev'))
-}
+app.use(morgan('dev'))
 
 // session：伺服器記住「這個瀏覽器是誰」，瀏覽器只拿到一張寫著 session id 的 cookie。
 // 預設把 session 存在伺服器的記憶體，重啟就全部登出；正式環境要換成資料庫或 Redis。

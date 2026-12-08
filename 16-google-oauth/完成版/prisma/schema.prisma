@@ -9,29 +9,13 @@ datasource db {
   provider = "postgresql"
 }
 
-// 使用者。密碼只存雜湊，不存原文
+// 使用者。這個單元只用 Google 登入，所以沒有密碼欄位
 model User {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique @db.VarChar(255)
-  // 用 Google 登入的人沒有密碼，所以可以是空的
-  passwordHash String?  @map("password_hash")
+  id        Int      @id @default(autoincrement())
+  email     String   @unique @db.VarChar(255)
   // Google 給每個帳號的固定編號。email 可能會改，這個編號不會
-  googleId     String?  @unique @map("google_id")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
-  todos        Todo[]
+  googleId  String   @unique @map("google_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@map("users")
-}
-
-// 對應第 9 堂手寫的 todos 表
-model Todo {
-  id        Int      @id @default(autoincrement())
-  title     String   @db.VarChar(200)
-  completed Boolean  @default(false)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  // 每筆 todo 屬於一個使用者；使用者被刪除時，他的 todo 一起刪
-  userId    Int      @map("user_id")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("todos") // 資料表名稱用 todos（複數、小寫），跟第 9 堂一樣
 }

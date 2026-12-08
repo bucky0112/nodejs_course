@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>上傳圖片測試頁</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+      #message { min-height: 1.6em; color: #b00020; }
+      ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+      img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>上傳圖片測試頁</h1>
+
+    <form id="upload-form">
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" required />
+      <button type="submit">上傳</button>
+    </form>
+    <p id="message" role="status"></p>
+
+    <ul id="images"></ul>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+
+      async function render() {
+        const images = await (await fetch('/images')).json()
+        $('images').replaceChildren(
+          ...images.map((image) => {
+            const item = document.createElement('li')
+            const img = document.createElement('img')
+            img.src = image.url
+            img.alt = `圖片 ${image.id}`
+            item.append(img)
+            return item
+          }),
+        )
+      }
+
+      $('upload-form').addEventListener('submit', async (event) => {
+        event.preventDefault()
+        $('message').textContent = ''
+        // 檔案要用 FormData 包起來送，欄位名稱 image 要和後端 upload.single('image') 一樣。
+        // 不要自己設 Content-Type：瀏覽器會自動加上 multipart/form-data 和 boundary
+        const form = new FormData()
+        form.append('image', $('file').files[0])
+        const res = await fetch('/images', { method: 'POST', body: form })
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}))
+          $('message').textContent = data.error || `上傳失敗（${res.status}）`
+          return
+        }
+        $('upload-form').reset()
+        await render()
+      })
+
+      render()
+    </script>
+  </body>
+</html>

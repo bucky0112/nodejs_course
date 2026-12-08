@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
-import { TodoItem } from './TodoItem.jsx'
 
 export function TodoList({ onError }) {
   const [todos, setTodos] = useState([])
@@ -35,7 +34,8 @@ export function TodoList({ onError }) {
       </form>
       <ul className="todo-list">
         {todos.map((todo) => (
-          <TodoItem key={todo.id} todo={todo} onUploaded={loadTodos} onError={onError} />
+          // React 會把文字當成文字顯示，使用者輸入的內容不會被當成 HTML 執行
+          <li key={todo.id}>{todo.title}</li>
         ))}
       </ul>
     </section>

@@ -1,0 +1,19 @@
+// 產生 Prisma Client 的設定：產出的程式碼放在 src/generated/prisma
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// 資料庫種類；連線字串寫在 prisma.config.js
+datasource db {
+  provider = "postgresql"
+}
+
+// 上傳的圖片。資料庫只存網址，圖片本身放在檔案儲存空間
+model Image {
+  id        Int      @id @default(autoincrement())
+  url       String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("images")
+}

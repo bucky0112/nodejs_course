@@ -47,12 +47,12 @@
 
 | 單元 | 資料夾 | 時數 | 你會做到 |
 |---|---|---|---|
-| 14 | [帳密登入（session 版）](./14-session-auth/) | 1h | bcrypt 雜湊密碼、session、保護路由，todo 只看得到自己的 |
+| 14 | [帳密登入（session 版）](./14-session-auth/) | 0.75h | bcrypt 雜湊密碼、session、保護路由，todo 只看得到自己的 |
 | 15 | [JWT](./15-jwt/) | 1h | 把登入改成 JWT，對照 session 與 JWT 的差異 |
 | 16 | [Google OAuth 登入](./16-google-oauth/) | 1.5h | 不用登入套件，手刻 authorization code flow |
 | 17 | [上傳圖片到 S3](./17-upload-to-s3/) | 1.5h | multer 收檔、先存本機再改傳 AWS S3 |
 | 18 | [AI 實測](./18-ai-browser-testing/) | 0.5h | 寫 skill 讓 AI 操作瀏覽器，實際走一遍登入與上傳 |
-| 19 | [前後端串接與部署](./19-integration-and-deploy/) | 1.5h | CORS、環境變數、部署到 Render |
+| 19 | [前後端串接與部署](./19-integration-and-deploy/) | 1.75h | monorepo 與 React 前端、CORS、環境變數、部署到 Render |
 
 ### todo app 的成長弧
 

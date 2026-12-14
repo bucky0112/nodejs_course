@@ -1,6 +1,6 @@
 # Node.js + Express 後端開發實戰：範例程式碼
 
-這是《Node.js + Express 後端開發實戰（含 PostgreSQL + Prisma）》課程的範例 repo，19 個資料夾對應課程的 13 堂正課與實戰日的 6 個單元。正課你會**一路把同一個 todo app 養大**：從原生 http 伺服器開始，換成 Express、加上 middleware 與錯誤處理、整理成三層架構，再接上 PostgreSQL 與 Prisma。實戰日改成**每個單元一個獨立的小專案**，分別學登入、上傳圖片、部署上線。
+這是《Node.js + Express 後端開發實戰（含 PostgreSQL + Prisma）》課程的範例 repo，25 個資料夾對應課程的 13 堂正課、實戰日的 6 個單元，與第二天「Next.js 介紹」的 6 個單元。正課你會**一路把同一個 todo app 養大**：從原生 http 伺服器開始，換成 Express、加上 middleware 與錯誤處理、整理成三層架構，再接上 PostgreSQL 與 Prisma。實戰日改成**每個單元一個獨立的小專案**，分別學登入、上傳圖片、部署上線。第二天換成 Next.js，看同一個 React 專案怎麼一路做到頁面、API、資料庫、表單、登入與部署。
 
 > 🗂️ 舊版內容（Drizzle 版，含 Session、JWT、OAuth、S3 上傳、Supabase、Railway 部署、Docker 章節）保存在 [`v1-drizzle` tag](https://github.com/bucky0112/nodejs_course/tree/v1-drizzle)。
 
@@ -15,7 +15,7 @@
 | `README.md` | 這堂會做出什麼、前置檢查、驗收清單與挑戰題 |
 | `工作坊.md` | 跟著做的步驟，每個里程碑有一個檢查點 |
 | `課堂練習.md` | 沒有逐步指引、自己寫的練習 |
-| `起始版/` | 只有實戰日（第 14–19 單元）有：這個單元的起點，從這裡開始做 |
+| `起始版/` | 只有實戰日與第二天（第 14–25 單元）有：這個單元的起點，從這裡開始做 |
 | `完成版/` | 這堂結束時的程式碼，卡關時可以比對 |
 
 `concepts/` 是概念卡：短、獨立的「為什麼」說明，工作坊會在對應的步驟連過去，課後也能單獨複習。
@@ -67,6 +67,32 @@
 | 18 | 直接用第 17 單元的完成版 | 寫 skill，不改程式 |
 | 19 | 拆好的 monorepo：JWT 登入 + todo 的 API、React 前端 | CORS、部署設定、上線 |
 
+### 第二天：Next.js 介紹（第 20–25 單元，共 7 小時）
+
+這一天只有一個目標：**讓你看到 React 也能做全端**。第 19 單元的 React 前端和 Express API 是兩個專案、要處理 CORS、分開部署；這一天全部寫在同一個 Next.js 專案裡，由淺至深：第 20–21 單元仍是前端，第 22–23 單元寫 API、查資料庫，第 24–25 單元做表單、登入、部署。Next.js 的細節（快取、streaming）只帶過。
+
+和實戰日一樣，每個單元**各自獨立**，從自己的 `起始版/` 開始。範例都用 JavaScript，Next.js 16.5.1、React 19.3.1，版本寫死在 `package.json`。
+
+| 單元 | 資料夾 | 時數 | 你會做到 |
+|---|---|---|---|
+| 20 | [App Router 入門](./20-nextjs-app-router/) | 1h | 資料夾就是網址：`layout`、動態路由 `[id]`、`<Link>`、`not-found` |
+| 21 | [Server 與 Client Components](./21-server-client-components/) | 1.5h | 哪段程式在伺服器跑、哪段在瀏覽器跑；`'use client'` 的篩選按鈕 |
+| 22 | [Route Handlers](./22-route-handlers/) | 1h | 用 `route.js` 寫第 5 堂那組 todo API，和 Express 版對照 |
+| 23 | [在 Server Component 直接查資料庫](./23-prisma-in-server-components/) | 1h | 頁面裡直接 `await prisma.todo.findMany()`，不用寫 API |
+| 24 | [Server Actions 與表單](./24-server-actions-forms/) | 1h | 新增、切換、刪除 todo，伺服器端驗證，關掉 JavaScript 也能用 |
+| 25 | [Auth.js 登入與部署](./25-authjs-and-vercel/) | 1.5h | Google 登入、每個人只看得到自己的 todo、部署到 Vercel |
+
+各單元的起點：
+
+| 單元 | `起始版/` 已經有 | 你要做的 |
+|---|---|---|
+| 20 | `create-next-app` 建好、清空範例內容的專案 | 導覽列、`/about`、`/todos`、`/todos/[id]`、404 頁 |
+| 21 | 第 20 單元的頁面，資料改由 `lib/todos.js` 提供 | 在伺服器印 log、`'use client'` 的篩選元件 |
+| 22 | 第 21 單元的頁面，`lib/todos.js` 多了新增、修改、刪除 | `app/api/todos/` 的五個 API |
+| 23 | Prisma schema、migration、種子資料、頁面骨架 | `lib/prisma.js`、兩個頁面直接查資料庫 |
+| 24 | 第 23 單元的完成版 | 三個 Server Action 與表單 |
+| 25 | 第 24 單元的完成版，`todos` 多了 `userId`、裝好 `next-auth` | Auth.js、`proxy.js`、todo 綁使用者、部署 |
+
 ### todo app 的成長弧
 
 ```
@@ -82,7 +108,7 @@
 第 13 堂  全整合          → 測試資料庫、資料層規則、和 AI 加功能
 ```
 
-第 2、9、10 堂不改 todo app，分別打好非同步和 SQL 的基礎。實戰日的單元各自獨立，不接續這個 todo app。
+第 2、9、10 堂不改 todo app，分別打好非同步和 SQL 的基礎。實戰日與第二天的單元各自獨立，不接續這個 todo app。
 
 ---
 
@@ -98,6 +124,7 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 | 13 | AI 協作的步驟是選讀：把資料層規則加進規則檔，再和 AI 協作 |
 | 14–17、19 | 新主題（登入、上傳、部署），先不用 AI，親手學會 |
 | **18** | **課堂上的 AI 內容**：上傳親手寫過之後，寫 skill 讓 AI 操作瀏覽器實測 |
+| 20–25 | 新框架（Next.js），先不用 AI，親手學會 |
 
 **AI 產生的程式碼，你能解釋才採納。**
 
@@ -128,6 +155,7 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 - **上傳**：multer、AWS S3
 - **資料庫**：PostgreSQL
 - **ORM**：Prisma 7
+- **第二天**：Next.js 16（App Router）、React 19、Auth.js v5（beta）、Vercel
 
 ---
 
@@ -138,6 +166,7 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 - 一個能打 API 的工具：VS Code REST Client、Postman，或終端機的 `curl`
 - 第 7、8、13 堂（選讀）：一個能讀寫專案檔案的 AI 開發工具（例如 Claude Code、Codex、GitHub Copilot 的 agent 模式）
 - 實戰日：Google 帳號（第 16 單元）、AWS 帳號（第 17 單元，要手機驗證，可能會要求綁信用卡）、Render 帳號（第 19 單元）；第 18 單元需要能操作瀏覽器的 AI 工具，沒有的話看講師示範
+- 第二天：能 push 的 GitHub 帳號、Vercel 帳號（用 GitHub 登入即可）、第 16 單元的 Google OAuth 用戶端、第 19 單元的 Render PostgreSQL（過期的話改用 Neon 帳號）
 
 > 🪟 **Windows 使用者**：課程指令以 macOS / Linux（bash）為基準，有幾個地方（`curl`、`cp`、`psql`）在 Windows 寫法不同。開課前先看 [Windows 指令對照](./concepts/windows-指令對照.md)。
 
@@ -147,7 +176,7 @@ AI 是**放大器**：你的基礎越好，越能用好 AI；還看不懂程式�
 # 從第 1 堂開始：讀 README.md，跟著 工作坊.md 動手做
 cd 01-nodejs-core-and-modules
 
-# 想直接跑某一堂的成果，進它的 完成版/（第 11 堂起要先設定資料庫，見該堂 README）
+# 想直接跑某一堂的成果，進它的 完成版/（第 11 堂起要先設定資料庫，見該堂 README；第 20 單元起是 Next.js，同樣 npm run dev）
 cd 06-error-handling/完成版
 npm install
 npm run dev

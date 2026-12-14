@@ -1,0 +1,24 @@
+// 產生 Prisma Client 的設定：產出的程式碼放在 generated/prisma
+// （Next.js 專案沒有 src/，所以和第 11 堂的 src/generated/prisma 不同）
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+// 資料庫種類；連線字串寫在 prisma.config.js
+datasource db {
+  provider = "postgresql"
+}
+
+// 和第 11 堂一樣的 todos 表，多了 userId
+model Todo {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(200)
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  // 這筆 todo 是誰的：存 Google 帳號的編號（sub）。沒有 users 表，所以不是外鍵
+  // 登入功能做好之前建立的 todo 沒有主人，所以可以是空的
+  userId    String?  @map("user_id")
+
+  @@map("todos")
+}

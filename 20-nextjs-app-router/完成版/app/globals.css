@@ -1,0 +1,28 @@
+body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #ccc;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+.done {
+  color: #888;
+  text-decoration: line-through;
+}
+
+.error {
+  color: #c00;
+}

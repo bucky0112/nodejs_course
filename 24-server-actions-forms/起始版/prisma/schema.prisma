@@ -1,0 +1,21 @@
+// 產生 Prisma Client 的設定：產出的程式碼放在 generated/prisma
+// （Next.js 專案沒有 src/，所以和第 11 堂的 src/generated/prisma 不同）
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+// 資料庫種類；連線字串寫在 prisma.config.js
+datasource db {
+  provider = "postgresql"
+}
+
+// 和第 11 堂一樣的 todos 表
+model Todo {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(200)
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("todos")
+}

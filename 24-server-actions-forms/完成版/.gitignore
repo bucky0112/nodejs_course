@@ -1,0 +1,8 @@
+node_modules/
+.env
+
+# next dev／next build 產生的檔案
+.next/
+
+# prisma generate 產生的程式碼，每個人自己產生，不進版控
+generated/

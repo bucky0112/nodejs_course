@@ -89,7 +89,7 @@ npm run dev
 | 從哪裡部署 | 你自己的 GitHub repo（把做好的專案 push 上去，Vercel 匯入那個 repo） |
 | Root Directory | 專案在 repo 裡的資料夾（`package.json` 所在的那一層）；專案就在 repo 根目錄的話留白 |
 | Build Command | `npm run db:deploy && npm run build`（先套用 migration，再建置） |
-| `DATABASE_URL` | 第 19 單元 Render PostgreSQL 的 **External Database URL**，結尾加上 `?sslmode=require` |
+| `DATABASE_URL` | 第 19 單元 Render PostgreSQL 的 **External Database URL**，結尾**自己加上** `?sslmode=require`（Render 複製出來的網址沒有；少了它建置會成功，但執行時連不上，Logs 顯示 `User was denied access on the database`） |
 | `AUTH_SECRET` | 另外產生一組，不要和本機一樣 |
 | `AUTH_GOOGLE_ID` | Google 用戶端編號（和本機同一組可以） |
 | `AUTH_GOOGLE_SECRET` | Google 用戶端密鑰 |

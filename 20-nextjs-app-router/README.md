@@ -27,7 +27,7 @@
 - [ ] 寫過 React 元件、看得懂 JSX（React 課程）。
 - [ ] 知道路由參數 `/todos/:id` 是什麼意思（[第 3 堂](../03-express-basics-and-routing/)）。
 
-> 💡 **起始版是怎麼來的**：用 `npx create-next-app@16.5.1 my-app --js --app --empty --no-tailwind --no-eslint --no-src-dir --no-agents-md` 建立，再把 `next.config.mjs` 換成這門課的設定、加上 `app/globals.css`。你不用自己跑這個指令，直接從起始版開始。
+> 💡 **起始版是怎麼來的**：用 `create-next-app` 建立的，你不用自己跑；指令、每個參數的意思，以及 Next.js 和 React 差在哪，見工作坊的[補充：Next.js 是什麼、怎麼裝](./工作坊.md#補充nextjs-是什麼怎麼裝)。
 
 ---
 

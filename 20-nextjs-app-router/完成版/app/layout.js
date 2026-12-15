@@ -9,7 +9,7 @@ export const metadata = {
 // 根 layout：所有頁面都包在這裡面，<html> 和 <body> 只寫在這一個檔案
 export default function RootLayout({ children }) {
   return (
-    <html lang="zh-Hant">
+    <html lang="zh-Hant" suppressHydrationWarning>
       <body>
         {/* 寫在 layout 的導覽列，每一頁都看得到；換頁時 layout 不會重新渲染 */}
         <nav>
